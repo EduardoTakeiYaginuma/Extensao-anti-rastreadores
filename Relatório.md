@@ -205,7 +205,7 @@ window.location.replace
 #### **2. Preparação dos Arquivos:**
 ```bash
 # Navegar para o diretório da extensão
-cd /caminho_para_o_arquivo/extensao-cyber
+cd /caminho_para_o_arquivo/Extensao-anti-rastreadores
 
 # Verificar se todos os arquivos estão presentes
 ls -la
