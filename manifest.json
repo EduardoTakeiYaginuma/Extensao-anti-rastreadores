@@ -1,0 +1,43 @@
+{
+  "manifest_version": 2,
+  "name": "Anti-Rastreadores - Cyber Security Extension",
+  "version": "2.0",
+  "description": "Extensão avançada para detectar rastreadores, cookies, fingerprinting, hijacking e violações de privacidade",
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking", 
+    "cookies",
+    "storage",
+    "tabs",
+    "activeTab",
+    "webNavigation",
+    "notifications",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  },
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "Anti-Rastreadores",
+    "default_icon": "icons/icon.svg"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    "detector.js"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "anti-rastreadores@cybersecurity.extension",
+      "strict_min_version": "48.0"
+    }
+  }
+}

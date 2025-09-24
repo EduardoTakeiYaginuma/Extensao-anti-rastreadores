@@ -1,0 +1,6 @@
+<!-- Placeholder para ícones - Em produção, use imagens PNG reais -->
+<!-- Este é um SVG placeholder que pode ser convertido para PNG -->
+<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+  <rect width="48" height="48" fill="#667eea" rx="8"/>
+  <text x="24" y="30" text-anchor="middle" fill="white" font-size="20" font-family="Arial">🛡️</text>
+</svg>

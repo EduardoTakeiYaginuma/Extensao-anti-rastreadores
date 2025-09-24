@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teste - Anti-Rastreadores Extension</title>
+</head>
+<body>
+    <h1>Página de Teste para Anti-Rastreadores</h1>
+    
+    <p>Esta página contém vários elementos para testar a extensão:</p>
+    
+    <h2>Scripts de Rastreamento</h2>
+    <script>
+        // Simular Google Analytics
+        console.log('Simulando Google Analytics...');
+        
+        // Simular Canvas Fingerprinting
+        setTimeout(() => {
+            console.log('Testando Canvas Fingerprinting...');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.textBaseline = 'top';
+            ctx.font = '14px Arial';
+            ctx.fillText('Teste de fingerprinting', 2, 2);
+            
+            // Isso deve ser detectado pela extensão
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const dataURL = canvas.toDataURL();
+            
+            console.log('Canvas fingerprinting executado');
+        }, 2000);
+        
+        // Simular uso de localStorage
+        localStorage.setItem('test_tracker_id', 'abc123');
+        localStorage.setItem('user_fingerprint', 'suspicious_data_here');
+        sessionStorage.setItem('session_tracker', 'session123');
+        
+        // Simular modificação de objetos (hijacking)
+        setTimeout(() => {
+            console.log('Simulando tentativa de hijacking...');
+            const originalFetch = window.fetch;
+            window.fetch = function(...args) {
+                console.log('Fetch interceptado:', args);
+                return originalFetch.apply(this, args);
+            };
+        }, 3000);
+        
+        console.log('Teste preparado. Abra a extensão para ver os resultados.');
+    </script>
+    
+    <!-- Simular scripts externos -->
+    <script>
+        // Simular carregamento de script externo
+        const script = document.createElement('script');
+        script.src = 'https://www.google-analytics.com/analytics.js';
+        script.async = true;
+        document.head.appendChild(script);
+    </script>
+    
+    <h2>Instruções</h2>
+    <ol>
+        <li>Carregue esta página com a extensão instalada</li>
+        <li>Clique no ícone da extensão na barra de ferramentas</li>
+        <li>Navegue pelas abas para ver as detecções</li>
+        <li>O score de privacidade deve diminuir devido aos testes</li>
+    </ol>
+    
+    <h2>O que deve ser detectado:</h2>
+    <ul>
+        <li>Canvas Fingerprinting (aba Segurança)</li>
+        <li>Uso de localStorage suspeito (aba Cookies)</li>
+        <li>Tentativa de modificação de objetos (aba Segurança)</li>
+        <li>Script externo do Google Analytics (aba Rastreadores)</li>
+        <li>Score de privacidade reduzido (topo da extensão)</li>
+    </ul>
+</body>
+</html>

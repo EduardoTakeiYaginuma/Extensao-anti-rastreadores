@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teste Completo - Anti-Rastreadores Extension</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-title {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .instruction {
+            background: #e8f4fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+        #results {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>🛡️ Teste Completo - Anti-Rastreadores Extension</h1>
+    
+    <div class="instruction">
+        <strong>📋 Instruções:</strong><br>
+        1. Certifique-se que a extensão está instalada e ativa<br>
+        2. Abra o console do desenvolvedor (F12)<br>
+        3. Execute os testes abaixo em sequência<br>
+        4. Verifique os resultados na extensão
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">🎯 Teste 1: Canvas Fingerprinting</h2>
+        <p>Este teste irá simular tentativas de canvas fingerprinting</p>
+        <button onclick="testCanvasFingerprinting()">Executar Teste Canvas</button>
+        <div class="success">
+            <strong>Resultado esperado:</strong> A extensão deve detectar e registrar tentativas de fingerprinting na aba "Segurança"
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">🍪 Teste 2: Armazenamento Local</h2>
+        <p>Este teste irá adicionar dados ao localStorage e sessionStorage</p>
+        <button onclick="testLocalStorage()">Executar Teste Storage</button>
+        <div class="success">
+            <strong>Resultado esperado:</strong> A extensão deve detectar novos itens de armazenamento na aba "Cookies"
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">⚠️ Teste 3: Browser Hijacking</h2>
+        <p>Este teste irá simular modificações em objetos do navegador</p>
+        <button onclick="testHijacking()">Executar Teste Hijacking</button>
+        <div class="warning">
+            <strong>Resultado esperado:</strong> A extensão deve detectar tentativas de hijacking na aba "Segurança"
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">🌐 Teste 4: Scripts Externos</h2>
+        <p>Este teste irá carregar scripts de domínios externos</p>
+        <button onclick="testExternalScripts()">Executar Teste Scripts</button>
+        <div class="success">
+            <strong>Resultado esperado:</strong> A extensão deve detectar e possivelmente bloquear scripts de rastreamento
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">📊 Teste 5: Score de Privacidade</h2>
+        <p>Execute todos os testes acima e observe como o score muda</p>
+        <button onclick="runAllTests()">Executar Todos os Testes</button>
+        <div class="warning">
+            <strong>Resultado esperado:</strong> O score de privacidade deve diminuir conforme as ameaças são detectadas
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2 class="test-title">📈 Resultados dos Testes</h2>
+        <div id="results">Clique nos botões acima para executar os testes...</div>
+    </div>
+
+    <script>
+        let testResults = [];
+
+        function logResult(test, result) {
+            const timestamp = new Date().toLocaleTimeString();
+            testResults.push(`[${timestamp}] ${test}: ${result}`);
+            document.getElementById('results').textContent = testResults.join('\n');
+            console.log(`%c[TESTE] ${test}`, 'color: #667eea; font-weight: bold', result);
+        }
+
+        function testCanvasFingerprinting() {
+            try {
+                logResult('Canvas Fingerprinting', 'Iniciando teste...');
+                
+                // Criar canvas e tentar fingerprinting
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Desenhar texto (método comum de fingerprinting)
+                ctx.textBaseline = 'top';
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#f60';
+                ctx.fillRect(125, 1, 62, 20);
+                ctx.fillStyle = '#069';
+                ctx.fillText('Anti-Rastreadores Test', 2, 2);
+                
+                // Tentativas de extração de dados (deve ser detectado)
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const dataURL = canvas.toDataURL();
+                
+                logResult('Canvas Fingerprinting', 'Teste executado - verificar extensão');
+                
+                // Simular múltiplas tentativas
+                setTimeout(() => {
+                    const canvas2 = document.createElement('canvas');
+                    const ctx2 = canvas2.getContext('2d');
+                    ctx2.fillText('Second test', 10, 10);
+                    ctx2.toDataURL();
+                    logResult('Canvas Fingerprinting', 'Segunda tentativa executada');
+                }, 1000);
+                
+            } catch (error) {
+                logResult('Canvas Fingerprinting', 'ERRO: ' + error.message);
+            }
+        }
+
+        function testLocalStorage() {
+            try {
+                logResult('Local Storage', 'Iniciando teste...');
+                
+                // Adicionar dados suspeitos ao localStorage
+                const suspiciousData = [
+                    'user_tracking_id',
+                    'fingerprint_data', 
+                    'visitor_analytics',
+                    'session_tracker',
+                    'behavioral_data'
+                ];
+                
+                suspiciousData.forEach((key, index) => {
+                    localStorage.setItem(key, `suspicious_value_${index}_${Date.now()}`);
+                });
+                
+                // Adicionar dados ao sessionStorage
+                sessionStorage.setItem('temp_tracker', 'session_data_' + Math.random());
+                sessionStorage.setItem('page_analytics', JSON.stringify({
+                    timestamp: Date.now(),
+                    userAgent: navigator.userAgent,
+                    screenResolution: screen.width + 'x' + screen.height
+                }));
+                
+                logResult('Local Storage', `${suspiciousData.length} itens adicionados ao localStorage, 2 ao sessionStorage`);
+                
+            } catch (error) {
+                logResult('Local Storage', 'ERRO: ' + error.message);
+            }
+        }
+
+        function testHijacking() {
+            try {
+                logResult('Browser Hijacking', 'Iniciando teste...');
+                
+                // Simular modificação de XMLHttpRequest
+                const originalXHR = window.XMLHttpRequest;
+                window.XMLHttpRequest = function() {
+                    logResult('Browser Hijacking', 'XMLHttpRequest foi interceptado');
+                    return new originalXHR();
+                };
+                
+                // Simular modificação de fetch
+                const originalFetch = window.fetch;
+                window.fetch = function(...args) {
+                    logResult('Browser Hijacking', 'fetch() foi interceptado');
+                    return originalFetch.apply(this, args);
+                };
+                
+                // Simular tentativa de redirecionamento
+                setTimeout(() => {
+                    try {
+                        // Isto pode ser detectado como hijacking attempt
+                        const fakeLocation = { ...window.location };
+                        logResult('Browser Hijacking', 'Tentativa de modificação de location simulada');
+                    } catch (e) {
+                        logResult('Browser Hijacking', 'Modificação de location bloqueada pelo browser');
+                    }
+                }, 500);
+                
+                logResult('Browser Hijacking', 'Teste de hijacking executado');
+                
+            } catch (error) {
+                logResult('Browser Hijacking', 'ERRO: ' + error.message);
+            }
+        }
+
+        function testExternalScripts() {
+            try {
+                logResult('Scripts Externos', 'Iniciando teste...');
+                
+                // Lista de scripts de rastreamento conhecidos para testar
+                const trackerScripts = [
+                    'https://www.google-analytics.com/analytics.js',
+                    'https://connect.facebook.net/en_US/fbevents.js',
+                    'https://www.googletagmanager.com/gtag/js?id=GA_TRACKING_ID'
+                ];
+                
+                trackerScripts.forEach((scriptUrl, index) => {
+                    setTimeout(() => {
+                        const script = document.createElement('script');
+                        script.src = scriptUrl;
+                        script.async = true;
+                        script.onerror = () => {
+                            logResult('Scripts Externos', `Script ${index + 1} bloqueado ou falhou: ${scriptUrl}`);
+                        };
+                        script.onload = () => {
+                            logResult('Scripts Externos', `Script ${index + 1} carregado: ${scriptUrl}`);
+                        };
+                        
+                        document.head.appendChild(script);
+                        logResult('Scripts Externos', `Tentando carregar script ${index + 1}...`);
+                    }, index * 1000);
+                });
+                
+            } catch (error) {
+                logResult('Scripts Externos', 'ERRO: ' + error.message);
+            }
+        }
+
+        function runAllTests() {
+            logResult('Teste Completo', 'Executando todos os testes...');
+            
+            testCanvasFingerprinting();
+            
+            setTimeout(() => {
+                testLocalStorage();
+            }, 2000);
+            
+            setTimeout(() => {
+                testHijacking();
+            }, 4000);
+            
+            setTimeout(() => {
+                testExternalScripts();
+            }, 6000);
+            
+            setTimeout(() => {
+                logResult('Teste Completo', 'Todos os testes executados! Verifique a extensão.');
+            }, 10000);
+        }
+
+        // Log inicial
+        logResult('Sistema', 'Página de teste carregada. Extensão detectada: ' + (typeof browser !== 'undefined' ? 'SIM' : 'NÃO'));
+        
+        // Verificar se a extensão está funcionando
+        if (typeof browser !== 'undefined') {
+            logResult('Sistema', 'API do browser disponível - extensão ativa');
+        } else {
+            logResult('Sistema', 'API do browser não detectada - verifique se a extensão está instalada');
+        }
+    </script>
+
+    <div class="instruction">
+        <strong>📋 Como verificar os resultados:</strong><br>
+        1. Execute os testes acima<br>
+        2. Clique no ícone da extensão na barra de ferramentas<br>
+        3. Navegue pelas abas da extensão:<br>
+        &nbsp;&nbsp;• <strong>Visão Geral:</strong> Estatísticas gerais e score de privacidade<br>
+        &nbsp;&nbsp;• <strong>Rastreadores:</strong> Domínios bloqueados por categoria<br>
+        &nbsp;&nbsp;• <strong>Cookies:</strong> Análise de cookies e armazenamento<br>
+        &nbsp;&nbsp;• <strong>Segurança:</strong> Ameaças detectadas (canvas, hijacking)<br>
+        &nbsp;&nbsp;• <strong>Config:</strong> Configurações e listas personalizadas<br>
+        4. Verifique se o score de privacidade diminuiu<br>
+        5. Observe os logs no console do navegador (F12)
+    </div>
+
+</body>
+</html>
