@@ -72,11 +72,16 @@ function calcularScorePrivacidade() { ... }
 ```
 
 **Base de Dados:**
-- **Lista Manual:** 50+ domínios críticos categorizados
-- **EasyList:** +60.000 domínios baixados automaticamente
+- **EasyList Oficial:** +60.000 domínios baixados automaticamente
+- **Parser Melhorado:** Captura mais padrões da EasyList
+- **Whitelist Expandida:** CDNs, APIs e serviços essenciais protegidos
 - **Categorias:** Analytics, Publicidade, Social, Fingerprinting, Maliciosos
+- **Proteção Visual Total:** Imagens, CSS, fontes, mídia NUNCA bloqueados
+- **Bloqueio Agressivo:** Scripts, XHR, beacons de tracking eliminados
 - **Atualização:** Automática a cada 24 horas
-- Obs: Tenta puxar os domínios do EasyList, se não consegue usa da lista manual
+- **Verificação Inteligente:** Match flexível para trackers, proteção total para recursos visuais
+- **Backup:** Lista manual mínima se EasyList falhar
+- Obs: Máximo bloqueio de trackers + Zero impacto visual
 
 ### **3. content.js - Monitor de Páginas**
 
@@ -294,24 +299,58 @@ file:///Users/eduardoyaginuma/Documents/extensao-cyber/test-completo.html
 12. Notificações para ameaças críticas
 ```
 
-### ** Sistema de Pontuação:**
+### **📊 Sistema de Pontuação de Privacidade:**
+
+O **Score de Privacidade** é uma nota de **0 a 100** que indica o quão segura/privada é sua navegação em tempo real. Funciona como um "termômetro" da sua privacidade.
+
+#### **🔢 Fórmula de Cálculo:**
 
 ```javascript
-Score inicial: 100 pontos
+Score inicial: 100 pontos (nota máxima)
 
-Penalidades:
-- Analytics: -2 pontos por domínio
-- Publicidade: -3 pontos por domínio  
-- Fingerprinting: -10 pontos por tentativa
-- Hijacking: -15 pontos por tentativa
-- Cookies 3ª parte: -0.5 pontos cada
-- Super cookies: -2 pontos cada
-- Sincronização: -5 pontos por evento
+// Penalidades por Rastreadores Bloqueados:
+- Analytics: -1 ponto por domínio (máx -15)
+- Publicidade: -1.5 pontos por domínio (máx -20)  
+- Fingerprinting: -5 pontos por tentativa (máx -25)
+- Maliciosos: -10 pontos por domínio (máx -40)
 
-Classificação:
-- 90-100: Excelente
-- 75-89:  Bom
-- 60-74:  Regular
-- 40-59:  Ruim
-- 0-39:   Crítico
+// Penalidades por Cookies:
+- Cookies 3ª parte: -0.2 pontos cada (máx -10)
+- Super cookies: -1 ponto cada (máx -8)
+- Sincronização detectada: -3 pontos por evento (máx -10)
+
+// Penalidades por Armazenamento:
+- localStorage: -0.1 pontos por item (máx -5)
+- sessionStorage: -0.1 pontos por item (máx -3)
+
+// Penalidades por Ameaças:
+- Canvas fingerprinting: -4 pontos por tentativa (máx -15)
+- Hijacking de APIs: -8 pontos por tentativa (máx -25)
+
+Classificação Final:
+- 90-100: Excelente 🟢 (site respeitoso)
+- 75-89:  Bom 🟡 (rastreamento básico)
+- 60-74:  Regular 🟠 (rastreamento moderado)
+- 40-59:  Ruim 🔴 (muito rastreamento)
+- 0-39:   Crítico ⚫ (invasivo demais)
 ```
+
+#### **📈 Exemplos Práticos:**
+
+**Wikipedia (Score ~95):**
+- 2 analytics → -2 pontos
+- 3 cookies 3ª parte → -0.6 pontos  
+- Score final: 97 → "Excelente" 🟢
+
+**CNN (Score ~60):**
+- 15 analytics → -15 pontos
+- 20 publicidade → -20 pontos
+- 50 cookies 3ª parte → -10 pontos
+- Score final: 55 → "Ruim" 🔴
+
+**Site Invasivo (Score ~20):**
+- Máximo em todas as categorias
+- Score final: 20 → "Crítico" ⚫
+
+#### **🔄 Atualização em Tempo Real:**
+O score é recalculado automaticamente quando você navega, novos rastreadores são detectados, ou ameaças são identificadas.

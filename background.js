@@ -1,6 +1,41 @@
 // URL da lista de rastreamento EasyList
 const EASYLIST_URL = 'https://easylist.to/easylist/easylist.txt';
 
+// Lista de domínios que NUNCA devem ser bloqueados (whitelist expandida)
+const whitelistedDomains = [
+  // CDNs importantes
+  'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com', 'ajax.googleapis.com',
+  'code.jquery.com', 'stackpath.bootstrapcdn.com', 'maxcdn.bootstrapcdn.com',
+  'fonts.googleapis.com', 'fonts.gstatic.com', 'use.fontawesome.com',
+  
+  // Serviços essenciais do Google
+  'www.google.com', 'accounts.google.com', 'apis.google.com', 'maps.googleapis.com',
+  'www.googleapis.com', 'ssl.gstatic.com', 'www.gstatic.com',
+  
+  // Microsoft
+  'login.microsoftonline.com', 'ajax.aspnetcdn.com', 'az416426.vo.msecnd.net',
+  
+  // Sites importantes
+  'github.com', 'stackoverflow.com', 'mozilla.org', 'firefox.com',
+  'jquery.com', 'bootstrap.com', 'w3schools.com',
+  
+  // Mídia/conteúdo
+  'youtube.com', 'vimeo.com', 'imgur.com', 'reddit.com', 'wikipedia.org',
+  'wikimedia.org', 'wp.com', 'wordpress.com',
+  
+  // E-commerce
+  'amazon.com', 'mercadolivre.com.br', 'shopify.com', 'woocommerce.com',
+  
+  // Pagamentos
+  'paypal.com', 'stripe.com', 'pagseguro.uol.com.br', 'square.com',
+  
+  // Email
+  'gmail.com', 'outlook.com', 'yahoo.com', 'protonmail.com',
+  
+  // Redes sociais legítimas (não bloqueamos o site, só os trackers)
+  'instagram.com', 'twitter.com', 'linkedin.com', 'facebook.com'
+];
+
 // Lista manual de domínios de rastreamento por categoria (backup e complemento)
 const manualTrackerDatabase = {
   analytics: [
@@ -52,7 +87,7 @@ async function downloadEasyList() {
   }
 }
 
-// Função para processar formato EasyList
+// Função para processar formato EasyList (versão melhorada)
 function parseEasyList(content) {
   const domains = new Set();
   const lines = content.split('\n');
@@ -67,21 +102,45 @@ function parseEasyList(content) {
     
     let domain = '';
     
-    // Formato EasyList: ||domain.com^
+    // Formato EasyList principal: ||domain.com^
     if (trimmed.includes('||')) {
-      const match = trimmed.match(/\|\|([^\/\^\$\*]+)/);
+      const match = trimmed.match(/\|\|([^\/\^\$\*\?\&\#]+)/);
       if (match) {
         domain = match[1];
+      }
+    }
+    // Formato com início de linha: .domain.com
+    else if (trimmed.startsWith('.')) {
+      const match = trimmed.match(/\.([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+      if (match) {
+        domain = match[1];
+      }
+    }
+    // Formato de URL completa: https://domain.com/path
+    else if (trimmed.includes('://')) {
+      try {
+        const url = new URL(trimmed.split('$')[0]); // Remove filtros
+        domain = url.hostname;
+      } catch (e) {
+        // Ignorar URLs malformadas
       }
     }
     // Formato simples: domain.com
     else if (trimmed.match(/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) {
       domain = trimmed;
     }
+    // Formato de subdomínio: ads.domain.com
+    else if (trimmed.match(/^[a-zA-Z0-9-]+\.[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) {
+      domain = trimmed;
+    }
     
     // Validar e adicionar domínio
     if (domain && domain.includes('.') && !domain.includes('*') && domain.length > 3) {
-      domains.add(domain.toLowerCase());
+      // Limpar domínio de caracteres especiais
+      domain = domain.replace(/[^a-zA-Z0-9.-]/g, '').toLowerCase();
+      if (domain && domain.includes('.')) {
+        domains.add(domain);
+      }
     }
   }
   
@@ -107,21 +166,35 @@ async function updateTrackerLists() {
   // Baixar EasyList
   const easylistDomains = await downloadEasyList();
   
-  // Combinar lista baixada com lista manual
-  trackerDatabase = { ...manualTrackerDatabase };
-  
-  // Adicionar domínios do EasyList
-  for (const domain of easylistDomains) {
-    // Categorizar domínios baseado em heurísticas
-    const category = categorizeDomain(domain);
+  if (easylistDomains.length > 0) {
+    // Usar APENAS a EasyList (não combinar com lista manual)
+    trackerDatabase = {
+      analytics: [],
+      advertising: [],
+      social: [],
+      fingerprinting: [],
+      malicious: []
+    };
     
-    if (!trackerDatabase[category]) {
-      trackerDatabase[category] = [];
+    // Adicionar domínios do EasyList
+    for (const domain of easylistDomains) {
+      // Categorizar domínios baseado em heurísticas
+      const category = categorizeDomain(domain);
+      
+      if (!trackerDatabase[category]) {
+        trackerDatabase[category] = [];
+      }
+      
+      if (!trackerDatabase[category].includes(domain)) {
+        trackerDatabase[category].push(domain);
+      }
     }
     
-    if (!trackerDatabase[category].includes(domain)) {
-      trackerDatabase[category].push(domain);
-    }
+    console.log(`✅ Usando apenas EasyList: ${easylistDomains.length} domínios`);
+  } else {
+    // Se falhou o download, usar lista manual mínima como backup
+    console.log('⚠️ Falha no download da EasyList, usando lista manual básica');
+    trackerDatabase = { ...manualTrackerDatabase };
   }
   
   // Atualizar lista compilada
@@ -156,8 +229,8 @@ async function loadCachedLists() {
       allTrackers = stored.allTrackers;
       console.log(`📋 Listas carregadas do cache: ${allTrackers.length} domínios`);
     } else {
-      // Se não há cache, usar lista manual e tentar atualizar
-      allTrackers = [].concat(...Object.values(trackerDatabase));
+      // Se não há cache, tentar baixar EasyList imediatamente
+      console.log('📥 Nenhum cache encontrado, baixando EasyList...');
       updateTrackerLists();
     }
   } catch (error) {
@@ -214,35 +287,72 @@ Object.keys(trackerDatabase).forEach(category => {
   sessionStats.trackersByCategory[category] = 0;
 });
 
-// Intercepta e bloqueia rastreadores
+// Função para verificar se deve bloquear um domínio
+function shouldBlockDomain(domain, tracker, url, resourceType) {
+  // Verificar whitelist primeiro - NUNCA bloquear domínios na whitelist
+  if (whitelistedDomains.some(whiteDomain => 
+    domain === whiteDomain || 
+    domain.endsWith(`.${whiteDomain}`) || 
+    whiteDomain.endsWith(`.${domain}`)
+  )) {
+    return false;
+  }
+  
+  // NUNCA TOCAR EM RECURSOS VISUAIS - preservar 100% do layout
+  const visualResourceTypes = ['image', 'stylesheet', 'font', 'media'];
+  if (visualResourceTypes.includes(resourceType)) {
+    return false; // NUNCA bloquear recursos visuais
+  }
+  
+  // NUNCA bloquear páginas principais/frames - preservar navegação
+  const navigationTypes = ['main_frame', 'sub_frame'];
+  if (navigationTypes.includes(resourceType)) {
+    return false; // NUNCA bloquear navegação
+  }
+  
+  // Bloquear scripts de tracking, XHR, beacons
+  const trackingResourceTypes = ['script', 'xmlhttprequest', 'beacon', 'ping', 'other'];
+  
+  if (trackingResourceTypes.includes(resourceType)) {
+    // Match exato de domínio
+    if (domain === tracker) {
+      return true;
+    }
+    
+    // Match de subdomínio (ex: ads.doubleclick.net vs doubleclick.net)
+    if (domain.endsWith(`.${tracker}`)) {
+      return true;
+    }
+    
+    // Para trackers específicos (evita falsos positivos)
+    if (tracker.length > 8 && domain.includes(tracker)) {
+      return true;
+    }
+  }
+  
+  return false;
+}
+
+// Intercepta e bloqueia rastreadores (apenas EasyList)
 browser.webRequest.onBeforeRequest.addListener(
   function(details) {
     sessionStats.requests++;
     
     const url = new URL(details.url);
     const domain = url.hostname;
+    const resourceType = details.type;
     
-    // Verificar se é um rastreador conhecido
+    // Verificar apenas contra a EasyList (trackerDatabase)
     for (let [category, trackers] of Object.entries(trackerDatabase)) {
       for (let tracker of trackers) {
-        if (domain.includes(tracker) || url.href.includes(tracker)) {
+        if (shouldBlockDomain(domain, tracker, details.url, resourceType)) {
           sessionStats.blocked++;
           sessionStats.trackersByCategory[category]++;
           
           // Salvar estatísticas
           browser.storage.local.set({ sessionStats });
           
-          console.log(`[BLOQUEADO] Categoria: ${category}, Domínio: ${domain}, URL: ${details.url}`);
-          
-          // Notificar usuário sobre bloqueios importantes
-          if (category === 'malicious' || category === 'fingerprinting') {
-            browser.notifications.create({
-              type: 'basic',
-              iconUrl: 'icons/icon.svg',
-              title: 'Ameaça Detectada!',
-              message: `Bloqueado: ${category} - ${domain}`
-            });
-          }
+          console.log(`[BLOQUEADO EASYLIST] Categoria: ${category}, Domínio: ${domain}, Tipo: ${resourceType}`);
           
           return { cancel: true };
         }
@@ -341,24 +451,24 @@ function calcularScorePrivacidade() {
       
       let score = 100; // Começa com score perfeito
       
-      // Penalidades baseadas em rastreamento
-      score -= Math.min(stats.trackersByCategory.analytics * 2, 20);
-      score -= Math.min(stats.trackersByCategory.advertising * 3, 30);
-      score -= Math.min(stats.trackersByCategory.fingerprinting * 10, 40);
-      score -= Math.min(stats.trackersByCategory.malicious * 20, 60);
+      // Penalidades baseadas em rastreamento (reduzidas)
+      score -= Math.min(stats.trackersByCategory.analytics * 1, 15);
+      score -= Math.min(stats.trackersByCategory.advertising * 1.5, 20);
+      score -= Math.min(stats.trackersByCategory.fingerprinting * 5, 25);
+      score -= Math.min(stats.trackersByCategory.malicious * 10, 40);
       
-      // Penalidades por cookies
-      score -= Math.min(cookies.thirdParty * 0.5, 15);
-      score -= Math.min(cookies.superCookies * 2, 10);
-      score -= Math.min(stats.cookieSyncDetected * 5, 15);
+      // Penalidades por cookies (reduzidas)
+      score -= Math.min(cookies.thirdParty * 0.2, 10);
+      score -= Math.min(cookies.superCookies * 1, 8);
+      score -= Math.min(stats.cookieSyncDetected * 3, 10);
       
-      // Penalidades por armazenamento local
-      score -= Math.min((storage.localStorageCount || 0) * 0.3, 10);
-      score -= Math.min((storage.sessionStorageCount || 0) * 0.2, 5);
+      // Penalidades por armazenamento local (reduzidas)
+      score -= Math.min((storage.localStorageCount || 0) * 0.1, 5);
+      score -= Math.min((storage.sessionStorageCount || 0) * 0.1, 3);
       
-      // Penalidades por ameaças de segurança
-      score -= Math.min((threats.canvasFingerprinting || 0) * 8, 25);
-      score -= Math.min((threats.hijackingAttempts || 0) * 15, 40);
+      // Penalidades por ameaças de segurança (reduzidas)
+      score -= Math.min((threats.canvasFingerprinting || 0) * 4, 15);
+      score -= Math.min((threats.hijackingAttempts || 0) * 8, 25);
       
       // Garantir que o score não seja negativo
       score = Math.max(0, Math.round(score));
@@ -472,6 +582,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Recalcular score com novos dados
     calcularScorePrivacidade();
   }
+  
   
   return true;
 });
